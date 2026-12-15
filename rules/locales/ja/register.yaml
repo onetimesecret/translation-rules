@@ -81,7 +81,7 @@ exceptions:
   - { token: ぜんぶ,     reason: "全部 'all/everything' (kana) — host of casual-emphatic ぜ; ぜ is word-internal, never the final particle. Native-reviewed (preventive; no live hit yet)", scope: "(preventive)" }
   - { token: ぜったい,   reason: "絶対 'absolutely/definitely' (kana) — host of casual-emphatic ぜ; ぜ is word-internal, never the final particle. Native-reviewed (preventive; no live hit yet)", scope: "(preventive)" }
   - { token: どうぞ,     reason: "polite adverb 'please / go ahead' — host of casual-emphatic ぞ (preventive; no live hit yet)", scope: "(preventive)" }
-  - { token: それぞれ,   reason: "'each / respectively' (各々, usually written in kana) — host of casual-emphatic ぞ; ぞ is word-internal, never the final particle. Live FP (所有権の検証フラグと名前解決中フラグを、それぞれ個別に…). Agent-authored; JA native review pending.", scope: admin-domains }
+  - { token: それぞれ,   reason: "'each / respectively' (各々, usually written in kana) — host of casual-emphatic ぞ; ぞ is word-internal, never the final particle. Live FP (所有権の検証フラグと名前解決中フラグを、それぞれ個別に…).", scope: admin-domains, source: null }
   - { token: してくれま, reason: "teineigo 〜してくれました/ます/ません ('kindly did/does ~') — host of casual-request してくれ; live FP (寄付してくれました)", scope: feature-translations }
   - { token: してくれて, reason: "polite te-form 〜してくれて ('having done ~ for me, …') — host of casual-request してくれ (preventive)", scope: "(preventive)" }
 rule_ref: rule.ja-register-teineigo
