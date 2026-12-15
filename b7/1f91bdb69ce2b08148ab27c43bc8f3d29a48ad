@@ -1,0 +1,19 @@
+tests/resolver/run.py
+  s_907c9c0fda9e90::t_14735f107b2705 382-441,466
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b71f91bdb69ce2b08148ab27c43bc8f3d29a48ad",
+  "prompts": {},
+  "sessions": {
+    "s_907c9c0fda9e90": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dd71d2d6-88e1-4e71-a1eb-633c0fe60008",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "delano <delano@onetimesecret.com>"
+    }
+  }
+}
