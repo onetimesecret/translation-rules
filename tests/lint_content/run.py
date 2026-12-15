@@ -137,6 +137,43 @@ def case_exception_span_containment():
     return True, "ok"
 
 
+def case_cjk_word_internal_host():
+    # Japanese has no word boundaries, so ja matches the casual particle ぞ as a
+    # substring and spares the words that contain it (どうぞ, それぞれ) by span
+    # containment. A sentence-final ぞ in the same string still hits.
+    reg = _reg(
+        [_tok("ぞ", "substring")],
+        exceptions=[{"token": "どうぞ"}, {"token": "それぞれ"}],
+    )
+    spared = lint_content(
+        "ja",
+        reg,
+        [
+            (
+                "f.json",
+                {
+                    "a": {"text": "フラグを、それぞれ個別に設定します。"},
+                    "b": {"text": "どうぞお進みください。"},
+                },
+            )
+        ],
+    )
+    if not spared.ok or spared.findings:
+        return (
+            False,
+            f"ぞ inside どうぞ/それぞれ should be suppressed: {spared.as_dict()}",
+        )
+    final = lint_content(
+        "ja", reg, [("f.json", {"k": {"text": "それぞれ設定するぞ。"}})]
+    )
+    if final.ok or len(final.findings) != 1:
+        return (
+            False,
+            f"sentence-final ぞ beside それぞれ must hit once: {final.as_dict()}",
+        )
+    return True, "ok"
+
+
 def case_metadata_skipped():
     # A forbidden token sitting only in non-rendered keys must NOT be flagged;
     # the same token in `text` must be. Proves the SKIP_KEYS policy.
@@ -446,6 +483,7 @@ CASES = [
     ("fp-vietnamese-ba-in-bai", case_fp_vietnamese_ba),
     ("cjk-substring", case_cjk_substring),
     ("exception-span-containment", case_exception_span_containment),
+    ("cjk-word-internal-host", case_cjk_word_internal_host),
     ("metadata-skipped", case_metadata_skipped),
     ("snippet-umlaut-faithful", case_snippet_umlaut_faithful),
     ("severity-warning-non-fatal", case_severity_warning_non_fatal),
