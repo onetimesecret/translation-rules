@@ -35,8 +35,9 @@ source: onetimesecret/locales/guides/for-translators/ja.md
 #   - ぜ (casual emphatic): a substring of なぜ ("why") and ぜひ ("by all means")
 #     — excepted via なぜ / ぜひ. A bare sentence-final ぜ (〜だぜ) still fails the gate.
 #   - ぞ (casual emphatic): a substring of the polite adverb どうぞ ("please / go
-#     ahead") — no live hit yet, excepted via どうぞ preventively (same latent
-#     collision as ぜ). A bare sentence-final ぞ (〜だぞ) still fails the gate.
+#     ahead") and of the neutral それぞれ ("each / respectively") — excepted via
+#     どうぞ (preventive) and それぞれ (live FP: それぞれ個別に…, onetimesecret
+#     admin-domains). A bare sentence-final ぞ (〜だぞ) still fails the gate.
 # DELIBERATELY LEFT OUT (cannot be safely tokenized — would false-positive on
 # polite text): the plain copula だ — it is a substring of the very common polite
 # request form ください (100+ hits) plus いただく / 一度だけ / まだ; and である —
@@ -56,7 +57,7 @@ forbidden_tokens:
   - { token: かい,     context: substring, severity: error, note: "casual yes/no question particle; polite form is ですか — zero live hits" }
   - { token: じゃない, context: substring, severity: error, note: "casual negation; polite form is ではありません / ではない(です) — zero live hits" }
   - { token: してくれ, context: substring, severity: error, note: "casual request (do ~ for me); polite してください has no れ. Polite 〜してくれました/ます/て excepted below; a bare casual してくれ — and the plain-form してくれる (see allowlist note) — still fail." }
-  - { token: ぞ,       context: substring, severity: error, note: "casual masculine emphatic sentence-final particle; polite host どうぞ excepted below; a bare sentence-final ぞ (〜だぞ) still fails." }
+  - { token: ぞ,       context: substring, severity: error, note: "casual masculine emphatic sentence-final particle; polite/neutral hosts どうぞ/それぞれ excepted below; a bare sentence-final ぞ (〜だぞ) still fails." }
   - { token: ぜ,       context: substring, severity: error, note: "casual masculine emphatic sentence-final particle; polite hosts なぜ/ぜひ/ぜんぶ/ぜったい excepted below; a bare sentence-final ぜ (〜だぜ) still fails." }
 # POLITE-CONTEXT allowlist so してくれ, ぜ and ぞ stay ENFORCED as substring
 # tokens without false-positiving on the polite/neutral host words they sit
@@ -80,6 +81,7 @@ exceptions:
   - { token: ぜんぶ,     reason: "全部 'all/everything' (kana) — host of casual-emphatic ぜ; ぜ is word-internal, never the final particle. Native-reviewed (preventive; no live hit yet)", scope: "(preventive)" }
   - { token: ぜったい,   reason: "絶対 'absolutely/definitely' (kana) — host of casual-emphatic ぜ; ぜ is word-internal, never the final particle. Native-reviewed (preventive; no live hit yet)", scope: "(preventive)" }
   - { token: どうぞ,     reason: "polite adverb 'please / go ahead' — host of casual-emphatic ぞ (preventive; no live hit yet)", scope: "(preventive)" }
+  - { token: それぞれ,   reason: "'each / respectively' (各々, usually written in kana) — host of casual-emphatic ぞ; ぞ is word-internal, never the final particle. Live FP (所有権の検証フラグと名前解決中フラグを、それぞれ個別に…).", scope: admin-domains, source: null }
   - { token: してくれま, reason: "teineigo 〜してくれました/ます/ません ('kindly did/does ~') — host of casual-request してくれ; live FP (寄付してくれました)", scope: feature-translations }
   - { token: してくれて, reason: "polite te-form 〜してくれて ('having done ~ for me, …') — host of casual-request してくれ (preventive)", scope: "(preventive)" }
 rule_ref: rule.ja-register-teineigo
@@ -102,7 +104,7 @@ register_spec:
     casual_conjecture: [だろう, だろ]      # also tokenized
     casual_question: [かい]               # also tokenized
     casual_negation: [じゃない]            # also tokenized
-    casual_emphatic: [ぞ, ぜ]             # also tokenized; polite hosts どうぞ/なぜ/ぜひ excepted
+    casual_emphatic: [ぞ, ぜ]             # also tokenized; polite/neutral hosts どうぞ/それぞれ/なぜ/ぜひ excepted
   voice_by_context:
     buttons_and_actions: "命令形 / imperative noun-form (例: 保存, 削除, 送信) — concise label form, not casual speech."
     status_and_notifications: "受動態/完了形 — passive/declarative polite (例: 保存されました, 削除済み)."

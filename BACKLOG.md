@@ -39,3 +39,9 @@ Format per entry:
 - Type: provenance
 - Defer until: triaged opportunistically when each record is next touched
 - Detail: The rules-root reorg moved `reviews/` → `_references/reviews/`, `locales/` → `rules/locales/`, `retrospectives/` → `rules/retrospectives/`, and `resolver/` → `lib/resolver/`. Immutable/append-only records still carry pre-move paths — e.g. this file's 2026-04-23 entries cite `reviews/2026-04-12/cross-locale-audit.md`, and retrospective bodies / `source:` fields may pin `reviews/2026-04-12/...`. Per the append-only rule these are not rewritten in place; new records use post-move paths, old ones are corrected only if a record is otherwise re-touched.
+
+## 2026-12-14 — sentence-final match mode for ja particles
+- Surfaced in: onetimesecret!5128 (ja `それぞれ` false positive for `ぞ`); `rules/locales/ja/register.yaml`
+- Type: schema-extension
+- Defer until: a JA native speaker can define what ends a sentence for these particles
+- Detail: The casual particles `ぞ` and `ぜ` are matched as substrings, so every word that contains them (どうぞ, それぞれ, なぜ, ぜひ, ぜんぶ, ぜったい) needs its own exception, and the next one fails a correct translation first. They are casual only at the end of a sentence or clause. A `sentence_final` context that matches a token only before end of string, `。！？!?、…」』` or whitespace would catch 〜だぞ。 and spare the host words without a list. It changes `VALID_MODES` and the schema every consumer reads.
