@@ -1,0 +1,24 @@
+rules/locales/ja/register.yaml
+  s_907c9c0fda9e90::t_25e86af2fbe5c1 38-40,60,84,107
+tests/lint_content/run.py
+  s_907c9c0fda9e90::t_1d32fbe289c38f 151-159,162-165,170-173
+  s_907c9c0fda9e90::t_a1ca93d06bad31 140-150,160-161,166-169,174-176,486
+BACKLOG.md
+  s_907c9c0fda9e90::t_4ef20e345890bb 42-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0191748c16da4d16ee4e2aeff7ecff7cac8f4b3a",
+  "prompts": {},
+  "sessions": {
+    "s_907c9c0fda9e90": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dd71d2d6-88e1-4e71-a1eb-633c0fe60008",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "delano <delano@onetimesecret.com>"
+    }
+  }
+}
