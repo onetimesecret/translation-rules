@@ -379,6 +379,66 @@ def _all_collision_test() -> tuple[bool, str]:
     return True, "ok"
 
 
+def _ja_shipped_host_words_test() -> tuple[bool, str]:
+    """The shipped ja register spares ぞ inside どうぞ/それぞれ, not a final ぞ.
+
+    Japanese has no word boundaries, so ja matches the casual particle ぞ as a
+    substring and spares the words that contain it by exception (span
+    containment). Resolves this checkout's real rules/ (validate-only: nothing
+    is written) and lints with the consumer-content linter, as a derive does.
+    """
+    from resolver.lint_content import lint_content, register_from_resolved
+
+    inputs = ResolverInputs(
+        base_path=REPO_ROOT / "rules" / "base.yaml",
+        locales_dir=REPO_ROOT / "rules" / "locales",
+        retros_dir=REPO_ROOT / "rules" / "retrospectives",
+        schema_dir=SCHEMA_DIR,
+        index_path=REPO_ROOT / "lib" / "resolver" / "index.json",
+        project_root=REPO_ROOT,
+    )
+    r = resolve_locale("ja", inputs, validate_only=True)
+    model = build_model(
+        locale="ja",
+        merged_rules=r["merged_rules"],
+        register=r.get("register"),
+        glossary=r.get("glossary"),
+        retros=r.get("retros") or [],
+        source_commit="TESTSHA0",
+        generated_at="2026-01-01T00:00:00+00:00",
+    )
+    reg = register_from_resolved(model)
+    if reg is None:
+        return False, "ja resolved without a register"
+    spared = lint_content(
+        "ja",
+        reg,
+        [
+            (
+                "f.json",
+                {
+                    "a": {
+                        "text": "所有権の検証フラグと名前解決中フラグを、"
+                        "それぞれ個別に手動で設定します。"
+                    },
+                    "b": {"text": "どうぞお進みください。"},
+                },
+            )
+        ],
+    )
+    if not spared.ok or spared.findings:
+        return False, f"ぞ inside どうぞ/それぞれ should be spared: {spared.as_dict()}"
+    final = lint_content(
+        "ja", reg, [("f.json", {"k": {"text": "それぞれ設定するぞ。"}})]
+    )
+    if final.ok or len(final.findings) != 1 or final.findings[0].token != "ぞ":
+        return (
+            False,
+            f"sentence-final ぞ beside それぞれ must hit once: {final.as_dict()}",
+        )
+    return True, "ok"
+
+
 def main(argv: list[str]) -> int:
     targets = argv[1:] if len(argv) > 1 else None
     if not FIXTURES_DIR.exists():
@@ -403,6 +463,7 @@ def main(argv: list[str]) -> int:
         ("all-union", _all_union_test),
         ("all-validate-only-no-write", _all_validate_only_no_write_test),
         ("all-collision-clean-exit", _all_collision_test),
+        ("ja-shipped-host-words", _ja_shipped_host_words_test),
     ]
     for name, fn in programmatic:
         if targets and name not in targets:

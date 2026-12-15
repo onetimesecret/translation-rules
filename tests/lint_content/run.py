@@ -137,73 +137,6 @@ def case_exception_span_containment():
     return True, "ok"
 
 
-def _shipped_register(locale):
-    # The register block as the derived `.resolved/<locale>.json` carries it,
-    # resolved from this checkout's rules/ (validate-only: nothing is written).
-    from resolver.model import build_model
-    from resolver.resolve import ResolverInputs, resolve_locale
-
-    inputs = ResolverInputs(
-        base_path=REPO_ROOT / "rules" / "base.yaml",
-        locales_dir=REPO_ROOT / "rules" / "locales",
-        retros_dir=REPO_ROOT / "rules" / "retrospectives",
-        schema_dir=REPO_ROOT / "schema",
-        index_path=REPO_ROOT / "lib" / "resolver" / "index.json",
-        project_root=REPO_ROOT,
-    )
-    r = resolve_locale(locale, inputs, validate_only=True)
-    model = build_model(
-        locale=locale,
-        merged_rules=r["merged_rules"],
-        register=r.get("register"),
-        glossary=r.get("glossary"),
-        retros=r.get("retros") or [],
-        source_commit="TESTSHA0",
-        generated_at="2026-01-01T00:00:00+00:00",
-    )
-    return register_from_resolved(model)
-
-
-def case_ja_shipped_host_words():
-    # Japanese has no word boundaries, so the shipped ja register matches the
-    # casual particle ぞ as a substring and spares the words that contain it
-    # (どうぞ, それぞれ) by span containment. A sentence-final ぞ in a string that
-    # also contains それぞれ still hits.
-    reg = _shipped_register("ja")
-    if reg is None:
-        return False, "ja resolved without a register"
-    spared = lint_content(
-        "ja",
-        reg,
-        [
-            (
-                "f.json",
-                {
-                    "a": {
-                        "text": "所有権の検証フラグと名前解決中フラグを、"
-                        "それぞれ個別に手動で設定します。"
-                    },
-                    "b": {"text": "どうぞお進みください。"},
-                },
-            )
-        ],
-    )
-    if not spared.ok or spared.findings:
-        return (
-            False,
-            f"ぞ inside どうぞ/それぞれ should be suppressed: {spared.as_dict()}",
-        )
-    final = lint_content(
-        "ja", reg, [("f.json", {"k": {"text": "それぞれ設定するぞ。"}})]
-    )
-    if final.ok or len(final.findings) != 1 or final.findings[0].token != "ぞ":
-        return (
-            False,
-            f"sentence-final ぞ beside それぞれ must hit once: {final.as_dict()}",
-        )
-    return True, "ok"
-
-
 def case_metadata_skipped():
     # A forbidden token sitting only in non-rendered keys must NOT be flagged;
     # the same token in `text` must be. Proves the SKIP_KEYS policy.
@@ -513,7 +446,6 @@ CASES = [
     ("fp-vietnamese-ba-in-bai", case_fp_vietnamese_ba),
     ("cjk-substring", case_cjk_substring),
     ("exception-span-containment", case_exception_span_containment),
-    ("ja-shipped-host-words", case_ja_shipped_host_words),
     ("metadata-skipped", case_metadata_skipped),
     ("snippet-umlaut-faithful", case_snippet_umlaut_faithful),
     ("severity-warning-non-fatal", case_severity_warning_non_fatal),
